@@ -17,6 +17,14 @@ The gate's records are hash-chained, and its batch heads are anchored on Bitcoin
 | Evidence pack 2026-12-10, whole bundle (records 1–30,476, including the signed-only tail 30,431–30,476) | ≤ 30,476 | head #30,568 (`sha256:a3c3c003…a526e6`) | 2026-12-10 17:36:00 | **979,583** |
 | Last head anchored before the exposure | ≤ 33,377 | head #33,377 (`sha256:47e01f99…488d16`) | 2026-12-12 10:24:00 | **979,802** |
 
+**The pack's signed-only tail is checkable from public data.** Batch-001082 (head #30,568) spans records 30,430–30,567, while the pack ends at 30,476. `inclusion-30431-30476.json` holds RFC 9162 inclusion proofs for the 46 tail records (30,431–30,476) against that batch's root. `verify_tail_inclusion.py` (standard library only) recomputes each leaf from the pack's own `bundle.json`, checks every proof against the root inside `head-30568.json`, and checks that file is the canonical record #30,568:
+
+```
+python3 verify_tail_inclusion.py <pack>/bundle.json head-30568.json inclusion-30431-30476.json
+```
+
+We ran it: 46/46, and a proof with one changed byte is rejected. (Added at Tiago Pinto's request: with only the pack public, the tail's link to head #30,568 could not be checked.)
+
 Both heads and their OpenTimestamps proofs are in this folder (`head-30568.json`, `head-33377.json`, `.ots`). Each `head-<N>.json` is record #N's canonical bytes, so its SHA-256 equals that record's digest. Check them with `ots verify head-<N>.json.ots`, or with [`tools/verify_ots_bitcoin.py`](../../tools/verify_ots_bitcoin.py) (we ran it: 2/2 verified, 0 mismatches).
 
 ## What to distrust
