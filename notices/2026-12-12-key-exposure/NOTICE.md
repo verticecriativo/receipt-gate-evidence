@@ -59,6 +59,19 @@ How the rule works (spec v0.4 §1.3; the gate's verify pages and exports apply i
 
 To check the record yourself, verify `rotation-35709.json` (an envelope `{record, signature}`, Ed25519 over the JCS bytes of `record`) against the new key's public key, `newPublicKeyHex` in the record, whose SHA-256 is the new pin above.
 
+**The old key's continuity signature** (`record.continuity`, continuity only) is Ed25519 by the old public key `c161386c…912a` over the JCS bytes of this **handover** object, built from the record:
+
+```
+{ "gateId", "oldFingerprint", "newFingerprint", "newPublicKeyHex", "cutoff",
+  "rotationPreviousRecordDigest" }
+```
+
+`rotationPreviousRecordDigest` is the record's `previousRecordDigest`; the other five are copied from the record as they are. For #35,709 that is 671 bytes, and the signature verifies; changing the cutoff to 33,378 makes it fail. The record itself does not name these fields (Fede pointed this out, 13 Dec); future rotation records will.
+
 *Published by Vértice Criativo. This notice is itself stamped with OpenTimestamps (`NOTICE.md.ots`).*
 
-**Versions.** This is the version of 13 Dec 2026 (the cutoff correction and the rotation), stamped as `NOTICE.md.ots`. The first version, published 12 Dec at 13:00 UTC, is kept unchanged as `NOTICE-v1.md` with its original stamp `NOTICE-v1.md.ots`. An edit at 14:07 UTC on 12 Dec added the pack-tail paragraph but was not re-stamped; it is in this repository's history (commit `9447f1b`).
+**Versions.** Each version is kept with the stamp that matches it:
+- **This version** (13 Dec, later) adds the handover definition. Stamped as `NOTICE.md.ots`.
+- **`NOTICE-v2.md`** (13 Dec, commit `ec592c2`): the cutoff correction and the rotation. Stamp `NOTICE-v2.md.ots`.
+- **`NOTICE-v1.md`** (12 Dec, 13:00 UTC): the first notice. Original stamp `NOTICE-v1.md.ots`.
+- An edit at 14:07 UTC on 12 Dec added the pack-tail paragraph but was not re-stamped; it is in this repository's history (commit `9447f1b`).
